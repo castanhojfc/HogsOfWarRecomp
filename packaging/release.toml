@@ -3,9 +3,9 @@
 schema = 1
 
 [product]
-name = "mfpsxp"
-display_name = "MyFirstPSXPort"
-exe_name = "MyFirstPSXPort"
+name = "hogsofwar"
+display_name = "Hogs of War"
+exe_name = "Hogs_of_War_Recompiled"
 version_file = "VERSION"
 
 [build]
@@ -27,7 +27,7 @@ files = ["README.md"]
 
 [linux]
 app_run = "packaging/linux/AppRun"
-desktop_file = "packaging/linux/mfpsxp.desktop"
+desktop_file = "packaging/linux/hogsofwar.desktop"
 icon = "assets/psxrecomp.png"
-payload_dir = "mfpsxp"
-env_prefix = "MYFIRSTPSXPORT"
+payload_dir = "hogsofwar"
+env_prefix = "HOGSOFWARRECOMP"

@@ -4,22 +4,27 @@ set(PSXRECOMP_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/psxrecomp" CACHE PATH
 if(NOT EXISTS "${PSXRECOMP_ROOT}/runtime/runtime.cmake")
     message(FATAL_ERROR
         "PSXRecomp runtime is missing: ${PSXRECOMP_ROOT}/runtime/runtime.cmake\n"
-        "This project expects the psxrecomp framework checkout at ${PSXRECOMP_ROOT}.\n"
-        "Run: git submodule update --init --recursive\n"
-        "If psxrecomp/ is not a submodule, set -DPSXRECOMP_ROOT=<path-to-psxrecomp>.")
+        "The psxrecomp framework is vendored at ${PSXRECOMP_ROOT}.\n"
+        "Run: git submodule update --init recomp-ui\n"
+        "If psxrecomp/ is not in this repository, set -DPSXRECOMP_ROOT=<path-to-psxrecomp>.")
 endif()
 
-project(MyFirstPSXPort LANGUAGES C CXX)
+project(HogsOfWarRecomp LANGUAGES C CXX)
+
+# MSVC only exposes C11 <stdatomic.h> behind an experimental switch; the
+# runtime's C sources (e.g. guest_tty.c) need it.
+if(CMAKE_C_COMPILER_ID STREQUAL "MSVC")
+    add_compile_options($<$<COMPILE_LANGUAGE:C>:/experimental:c11atomics>)
+endif()
 
 # --- Opt-in product surfaces (OFF by default in the framework) -------------
 # Scaffold prompts / flags fill these. Without recomp-ui, PSX_RECOMP_UI is OFF.
-# The wizard (WIZARD_CMAKE_BLOCK / ENABLE_SETUP_WIZARD) is the first-run disc
-# picker; releases are compiled from the committed generated/ C, so it never
-# needs to generate or rebuild anything on a player's machine.
+# Setup-host CI requires WIZARD_CMAKE_BLOCK / ENABLE_SETUP_WIZARD (FORCE_SETUP_HOST
+# alone does not open first-run / Generate & rebuild).
 # recomp-ui submodule present (PSX_RECOMP_UI defaults ON).
-# Full netplay UI -- enable after adding recomp-ui + testing:
+# Full netplay UI — enable after adding recomp-ui + testing:
 # if(EXISTS "${PSXRECOMP_ROOT}/lib/recomp-net/CMakeLists.txt")
-#     set(PSX_NETPLAY ON CACHE BOOL "..." FORCE)
+#     set(PSX_NETPLAY ON CACHE BOOL "…" FORCE)
 # endif()
 set(PSX_SETUP_WIZARD ON CACHE BOOL
     "Advertise first-run setup wizard + Generate & rebuild in recomp-ui" FORCE)
@@ -27,10 +32,8 @@ include("${PSXRECOMP_ROOT}/runtime/runtime.cmake")
 
 # This project's own mod catalog. The FRAMEWORK stages it -- together with its
 # builtin psx.* packages -- into <exe-dir>/mods/bundled, and refuses to
-# configure if a catalog exists here but is not declared. Shared Internal
-# Resolution is included even with a builtin allowlist, enabled at 4x on fresh
-# profiles, with 1x..32x choices; do not supply a title-local copy of that id.
-# Never copy the catalog by hand: five titles did, and framework 4cc04be3's rename of the staged
+# configure if a catalog exists here but is not declared. Never copy it by
+# hand: five titles did, and framework 4cc04be3's rename of the staged
 # directory broke all five silently (bead beads-eio.3.101).
 set(PSX_PRELOADED_MODS "${CMAKE_CURRENT_SOURCE_DIR}/mods/preloaded")
 if(NOT IS_DIRECTORY "${PSX_PRELOADED_MODS}")
@@ -40,20 +43,42 @@ endif()
 psxrecomp_add_game_runtime(psx-runtime
     PRELOADED_MODS_DIR "${PSX_PRELOADED_MODS}"
     # ENABLE_NETPLAY_IF_PRESENT
-    # NETPLAY_LOBBY_URL ws://netplay.retcomm.net:8765
+    # NETPLAY_LOBBY_URL "ws://netplay.retcomm.net:8765"
     ENABLE_SETUP_WIZARD
-    WINDOW_TITLE "MyFirstPSXPort"
+    WINDOW_TITLE "Hogs of War Recompiled"
     DEFAULT_GAME_CONFIG_PATH "game.toml"
-    MAX_PLAYERS 1
-    # LAUNCHER_BOXART "${CMAKE_CURRENT_SOURCE_DIR}/launcher_assets/img/boxart.tga"
+    MAX_PLAYERS 2
     APP_ICON "${CMAKE_CURRENT_SOURCE_DIR}/assets/psxrecomp.ico"
-    # Committed game C (psxrecomp_cli.py generate; git add generated). Release
-    # CI configures with -DPSXRECOMP_REQUIRE_GAME_C=ON so a checkout without
-    # it fails instead of building a setup host.
+    # Battle modules the game decompresses at runtime, compiled
+    # ahead of time from the player's disc by `generate` (aot/overlays.json).
+    GAME_OVERLAY_STATIC_C "${CMAKE_CURRENT_SOURCE_DIR}/generated/overlays_static.c"
     GEN_MARKER "generated/SLES_010.41_dispatch.c"
+    # Instant Loading (mods/plugins/instant_loading.c) takes over every data
+    # load, so the generic drive-speed accelerators have nothing left to do;
+    # host-paced fast loading also stuttered on the game's in-battle reads.
+    EXCLUDE_BUILTIN_MODS
+        psx.enhancement.cd-speed
+        psx.enhancement.fast-loading
+    # GEN_FULL_GLOB and CODEGEN_SETUP_SOURCES are lists: a keyword after
+    # them is swallowed as another list entry, so they stay last.
     GEN_FULL_GLOB "generated/SLES_010.41_full_*.c"
     CODEGEN_SETUP_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/codegen_setup.c"
 )
+
+# Game-owned trusted mod plugins (activated by mods/preloaded manifests).
+# The PGXP variant clone (PSX_PGXP_VARIANT=ON auto-sibling of psx-runtime)
+# builds the same plugin list: without it the catalog's trusted plugins are
+# unavailable and the clone refuses to launch with the mods enabled.
+set(PSX_GAME_MOD_PLUGIN_SOURCES
+    "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/instant_loading.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/ntsc_60hz.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/busy_waits.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/terrain_line.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/mods/plugins/widescreen.c")
+target_sources(psx-runtime PRIVATE ${PSX_GAME_MOD_PLUGIN_SOURCES})
+if(TARGET psx-runtime-pgxp)
+    target_sources(psx-runtime-pgxp PRIVATE ${PSX_GAME_MOD_PLUGIN_SOURCES})
+endif()
 
 # Stage runtime configs next to the exe for direct build/ launches. Only copy
 # files that exist — never fail POST_BUILD when game_options.toml is absent.

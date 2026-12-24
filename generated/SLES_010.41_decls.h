@@ -12,12 +12,7 @@ extern void cosim_instr(uint32_t pc);
 #endif
 extern int  psx_game_text_native_ok(uint32_t addr);  /* stale-static guard (dispatch shard) */
 extern int  psx_datashard_enter(CPUState* cpu, uint32_t key);  /* data-shard replay/capture (data_shards.c) */
-extern void psx_mod_instruction(CPUState*, uint32_t, uint32_t);
-extern uint32_t psx_mod_memory_address(const CPUState*, uint32_t, uint32_t, uint32_t);
-extern int psx_mod_function_entry(CPUState* cpu, uint32_t address);  /* trusted opt-in game-mod hook */
-extern int psx_ws_masked_reject(uint32_t flags, uint32_t mask); /* guarded packed-coordinate reject */
-extern int psx_ws_nclip_branch(uint32_t pc, uint32_t instr, int32_t mac0, int vanilla);
-extern int psx_mod_try_function_replacement(CPUState* cpu, uint32_t address);
+extern int  psx_mod_function_entry_replace(CPUState* cpu, uint32_t address);  /* trusted opt-in game-mod hook */
 extern void psx_datashard_ret(CPUState* cpu);                  /* data-shard capture finalize */
 extern int  psx_vsync_query_hle_enter(CPUState* cpu, uint32_t func, uint32_t counter_addr, uint32_t gpustat_ptr_addr, uint32_t timer1_ptr_addr, uint32_t timer1_cache_addr);  /* load_accel.c */
 extern void psx_ws_sprite_tag(CPUState* cpu);  /* widescreen prim tag (gpu.c) */
@@ -29,14 +24,11 @@ extern int  psx_ws_cull_sltiu(uint32_t sx, uint32_t imm);  /* ws auto screen-x c
 extern int  psx_ws_cull_slti(uint32_t sx, uint32_t imm);   /* ws cull signed right edge (gpu.c) */
 extern int  psx_ws_cull_slti_lower(uint32_t sx, uint32_t imm); /* ws cull signed lower edge (gpu.c) */
 extern int  psx_ws_cull_bltz(uint32_t v);                  /* ws cull signed left edge (gpu.c) */
-extern int  psx_ws_cull_bgez(uint32_t v);                  /* ws cull signed left keep (gpu.c) */
-extern uint32_t psx_ws_clip_edge_x(uint32_t v, uint32_t w); /* ws cull clip-edge bound load (gpu.c) */
 extern int  psx_ws_cull_vxrange(uint32_t x, uint32_t imm); /* ws masked-u16 X window */
 extern int32_t psx_ws_depth_bound(int32_t imm);            /* ws aspect-scaled far bound */
 extern int32_t psx_ws_plane_nx(int32_t nx);                /* ws side-plane normal-X scale (gpu.c) */
 extern uint32_t psx_ws_xclip_bound(uint32_t vanilla);      /* ws per-prim X reject bound load (gpu.c) */
 extern uint32_t psx_ws_cull_keep_result(uint32_t vanilla, uint32_t forced); /* ws guarded keep compare (gpu.c) */
-extern int32_t psx_ws_cull_scale(int32_t bound, int32_t half_extent); /* ws frustum-edge bound scale (gpu.c) */
 extern uint32_t psx_ws_aspect_cone_result(uint32_t site, uint32_t vanilla, uint32_t object, int32_t x, int32_t z, int32_t y); /* aspect-aware participation cone */
 extern uint32_t psx_ws_angle_widen(uint32_t vanilla); /* aspect-scaled 12-bit terrain-frustum half-angle */
 extern int  psx_ws_backdrop_x(int x);  /* widescreen backdrop screenX squash (gpu.c) */
@@ -264,7 +256,7 @@ void func_80016FC8(CPUState* cpu);
 void func_80017018(CPUState* cpu);
 void func_800170DC(CPUState* cpu);
 void func_80017144(CPUState* cpu);
-void func_80017194(CPUState* cpu);
+void func_8001719C(CPUState* cpu);
 void func_800171BC(CPUState* cpu);
 void func_80017240(CPUState* cpu);
 void func_8001726C(CPUState* cpu);
@@ -275,7 +267,6 @@ void func_800177CC(CPUState* cpu);
 void func_800178AC(CPUState* cpu);
 void func_800178C4(CPUState* cpu);
 void func_800178CC(CPUState* cpu);
-void func_80017978(CPUState* cpu);
 void func_80017988(CPUState* cpu);
 void func_80017A04(CPUState* cpu);
 void func_80017A70(CPUState* cpu);
@@ -287,6 +278,7 @@ void func_800190B4(CPUState* cpu);
 void func_80019128(CPUState* cpu);
 void func_800192C4(CPUState* cpu);
 void func_8001948C(CPUState* cpu);
+void func_80019498(CPUState* cpu);
 void func_8001974C(CPUState* cpu);
 void func_80019758(CPUState* cpu);
 void func_80019764(CPUState* cpu);
@@ -552,7 +544,6 @@ void func_800225F4(CPUState* cpu);
 void func_80022610(CPUState* cpu);
 void func_80022888(CPUState* cpu);
 void func_80022918(CPUState* cpu);
-void func_8002294C(CPUState* cpu);
 void func_80022950(CPUState* cpu);
 void func_80022994(CPUState* cpu);
 void func_80022998(CPUState* cpu);
@@ -926,7 +917,7 @@ void psx_alias_body_80012164(CPUState* cpu, uint32_t entry);
 void psx_alias_body_8001244C(CPUState* cpu, uint32_t entry);
 void psx_alias_body_80012934(CPUState* cpu, uint32_t entry);
 void psx_alias_body_80012D64(CPUState* cpu, uint32_t entry);
-void psx_alias_body_8001948C(CPUState* cpu, uint32_t entry);
+void psx_alias_body_80019498(CPUState* cpu, uint32_t entry);
 void psx_alias_body_8001A7C0(CPUState* cpu, uint32_t entry);
 void psx_alias_body_800200E4(CPUState* cpu, uint32_t entry);
 void psx_alias_body_80025160(CPUState* cpu, uint32_t entry);

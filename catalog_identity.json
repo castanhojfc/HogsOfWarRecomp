@@ -1,16 +1,16 @@
 {
   "format_version": 1,
   "game": {
-    "name": "MyFirstPSXPort",
+    "name": "Hogs of War",
     "id": "SLES-01041",
     "boot_exe": "SLES_010.41"
   },
   "marketing": {
-    "description": "",
-    "publisher": "",
-    "year": "",
-    "region": "USA",
-    "players": 1
+    "description": "Hogs of War (German: Frontschweine), statically recompiled",
+    "publisher": "Infogrames",
+    "year": "2000",
+    "region": "PAL",
+    "players": 2
   },
   "rom_identity": {
     "cue_name": "Hogs of War (Europe).cue",

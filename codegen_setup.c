@@ -6,17 +6,17 @@
 #include "psxrecomp_codegen_host.h"
 
 static const PsxrecompCodegenHostConfig kCodegenConfig = {
-    .display_name = "MyFirstPSXPort",
-    .project_root_env = "MYFIRSTPSXPORT_PROJECT_ROOT",
-    .build_dir_env = "MYFIRSTPSXPORT_BUILD_DIR",
-    .force_setup_env = "MYFIRSTPSXPORT_FORCE_SETUP",
+    .display_name = "Hogs of War",
+    .project_root_env = "HOGSOFWARRECOMP_PROJECT_ROOT",
+    .build_dir_env = "HOGSOFWARRECOMP_BUILD_DIR",
+    .force_setup_env = "HOGSOFWARRECOMP_FORCE_SETUP",
     .psxrecomp_cli_relpath = "psxrecomp/psxrecomp_cli.py",
     .seed_cfg_relpath = "game.toml",
     .game_toml_relpath = "game.toml",
     .gen_marker_relpath = "generated/SLES_010.41_dispatch.c",
     .build_dir_name = "build-release",
     .cmake_target = "psx-runtime",
-    .exe_basename = "MyFirstPSXPort",
+    .exe_basename = "Hogs_of_War_Recompiled",
     .prepare_note =
         "Uses your legal disc with the local psxrecomp SDK to generate "
         "BIOS + game C, then cmake --build. The product lives under "

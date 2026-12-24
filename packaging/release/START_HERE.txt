@@ -1,7 +1,7 @@
-MyFirstPSXPort @VERSION@
+Hogs of War @VERSION@
 
-Launch MyFirstPSXPort on Windows, or the AppImage on Linux, and choose your
-legally owned MyFirstPSXPort disc when prompted. No game disc or retail BIOS
+Launch Hogs of War on Windows, or the AppImage on Linux, and choose your
+legally owned Hogs of War disc when prompted. No game disc or retail BIOS
 image is included. OpenBIOS is bundled.
 
 Use the launcher to configure controls and mods. Internal Resolution starts

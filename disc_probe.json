@@ -11,7 +11,7 @@
   "serial": "SLES-01041",
   "serial_exe": "SLES_010.41",
   "volume_id": "",
-  "display_name": "MyFirstPSXPort",
+  "display_name": "Hogs of War",
   "load_address": "0x80010000",
   "entry_pc": "0x800178CC",
   "text_size": "0x000E7800",
