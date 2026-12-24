@@ -56,7 +56,7 @@ exec bash "${PACKAGER}" \
   --build-dir "${BUILD_DIR}" \
   --artifact "${ARTIFACT_TAG}" \
   --zip-prefix hogsofwar \
-  --exe-name Hogs of War \
+  --exe-name Hogs_of_War_Recompiled \
   --display-name "Hogs of War" \
   --recompiler-build "${RECOMPILER_BUILD}" \
   --version-env RELEASE_VERSION \
