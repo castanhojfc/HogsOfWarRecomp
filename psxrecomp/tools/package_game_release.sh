@@ -304,6 +304,29 @@ for cfg in game.toml game_options.toml; do
 done
 [[ -f "${STAGE}/game.toml" ]] || { echo "error: no game.toml to ship (build tree or repo root)" >&2; exit 1; }
 
+# A developer game.toml may pin the build machine's own disc image. A player
+# package must never ship it: the runtime's disc resolution order is
+# game.toml [game] disc/discs, then the remembered disc.cfg choice, then the
+# disc picker prompt, so a hardcoded path would be consulted first -- it does
+# not exist on the player's machine, and on a machine where it did, it would
+# silently skip the picker. Strip the single-disc key from the STAGED copy
+# only (the repo game.toml keeps it for codegen), by exact line number.
+PLAYER_DISC_LINE="$(grep -nE '^[[:space:]]*disc[[:space:]]*=' "${STAGE}/game.toml" || true)"
+if [[ -n "${PLAYER_DISC_LINE}" ]]; then
+  if [[ "$(printf '%s\n' "${PLAYER_DISC_LINE}" | wc -l)" -ne 1 ]]; then
+    echo "error: multiple '[game] disc =' lines in staged game.toml; refusing to strip blindly" >&2
+    exit 1
+  fi
+  disc_line_no="$(printf '%s' "${PLAYER_DISC_LINE}" | cut -d: -f1)"
+  disc_line_text="$(sed -n "${disc_line_no}p" "${STAGE}/game.toml")"
+  sed -i "${disc_line_no}d" "${STAGE}/game.toml"
+  echo "stripped developer disc path from player game.toml (line ${disc_line_no}: ${disc_line_text})"
+fi
+if grep -qE '^[[:space:]]*disc[[:space:]]*=' "${STAGE}/game.toml"; then
+  echo "error: a [game] disc path survived stripping in ${STAGE}/game.toml" >&2
+  exit 1
+fi
+
 # Wave-5 F4: without overlay_cache = true the runtime never initialises the
 # overlay loader and every streamed overlay runs interpreted for every player.
 if ! grep -qE '^[[:space:]]*overlay_cache[[:space:]]*=[[:space:]]*true' "${STAGE}/game.toml"; then
