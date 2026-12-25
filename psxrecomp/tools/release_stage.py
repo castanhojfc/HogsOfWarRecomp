@@ -630,6 +630,17 @@ def _extract_tar_top_level(archive, parent, expect_top):
             t.extractall(parent, filter='data')
         except TypeError:
             t.extractall(parent)
+        except tarfile.LinkOutsideDestinationError:
+            # The pinned python-build-standalone archives ship terminfo links
+            # (e.g. share/terminfo/1/1178 -> ../a/adm1178). The link is
+            # RELATIVE and resolves inside python/share/terminfo, but
+            # filter='data' resolves it against the extraction destination and
+            # then rejects it — a known false positive that fails staging on
+            # any >=3.10 host (py3.8/3.9 have no filters and extract fine).
+            # The archive's SHA256 was verified against the pin before this
+            # point, so the safer 'tar' filter (traversal, devices, etc. still
+            # refused; only non-sanitizing links allowed) is safe here.
+            t.extractall(parent, filter='tar')
     out = os.path.join(parent, expect_top)
     if not os.path.isdir(out):
         _die('extracting %s did not produce %s' % (archive, out))

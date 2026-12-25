@@ -1,9 +1,12 @@
-# Version record (as of 2026-12-24). psxrecomp, recomp-net and retcomm-rbengine
+# Version record (as of 2026-12-25). psxrecomp, recomp-net and retcomm-rbengine
 # are NOT git references — that framework is vendored into psxrecomp/ (with its
-# nested lib/ dirs, plus a local runtime/src/host_keymap.c keymap fix) and the
-# tree is the build source of truth; the lines below name which upstream commits
-# it was last taken from. Only recomp-ui remains a git submodule, and its
-# gitlink in the index is authoritative — this file is documentation, not a gate.
+# nested lib/ dirs, plus two local fixes: runtime/src/host_keymap.c keymap fix,
+# and tools/release_stage.py _extract_tar_top_level falling back to
+# filter='tar' after the pinned CPython terminfo symlink false-positives
+# python's data filter on >=3.10 hosts) and the tree is the build source of
+# truth; the lines below name which upstream commits it was last taken from.
+# Only recomp-ui remains a git submodule, and its gitlink in the index is
+# authoritative — this file is documentation, not a gate.
 psxrecomp=e23b15f (e23b15fda6c5a2b7b6db2a48937cc31f3bb54b59)  frontschweine tip
 recomp-ui=298a4c5 (298a4c5e7d5f553407e976cb085a89aef685003a)  submodule @ upstream master
 recomp-net=ee93f6d (ee93f6d3471ff54779bf7dc3ba4951d5ac9e4e52) vendored lib @ upstream main

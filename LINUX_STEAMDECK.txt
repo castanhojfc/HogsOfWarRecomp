@@ -1,0 +1,37 @@
+Hogs of War Recompiled — Linux / Steam Deck notes
+
+RUNNING ON THE STEAM DECK (SteamOS, Desktop Mode)
+-------------------------------------------------
+1. Extract this zip somewhere in your home folder, e.g.
+       /home/deck/Games/HogsOfWar
+2. Open Steam, add the game as a non-Steam shortcut (Games > Add a
+   Non-Steam Game to My Library > Browse), then open its properties >
+   Launch Options and add --disc followed by the path to your legally
+   owned disc image, e.g.:
+       /home/<path-to>/disc/"Hogs of War (Europe).cue"
+   Quote the path if it contains spaces.
+3. Launch once. The game verifies the disc, remembers it in disc.cfg
+   next to the executable, and later launches start straight away
+   (the --disc option can then be removed).
+
+RUNNING ELSEWHERE ON LINUX
+--------------------------
+The game has no graphical disc dialog on Linux: the disc image is
+named on the command line with --disc ("Hogs of War (Europe).cue"),
+or remembered from a previous run via disc.cfg.
+    ./Hogs_of_War_Recompiled --disc /path/to/"Hogs of War (Europe).cue"
+
+After the first successful launch the disc choice is remembered and
+plain ./Hogs_of_War_Recompiled is enough.
+
+WHAT'S SHIPPED
+--------------
+- The bundled OpenBIOS boots the game; a retail BIOS is not required.
+- overlay_toolchain/ compiles streamed code from your disc to native
+  code for this machine. On Steam Deck (which ships no C compiler)
+  the covered regions come precompiled in cache/ inside this release;
+  anything else runs interpreted and works normally.
+- Saves land in saves/. Settings are written next to the executable.
+
+Third-party notices are in licenses/. DISC.md explains which disc
+dumps work.

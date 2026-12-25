@@ -43,8 +43,11 @@ else
   EXTRA+=(--ship-without-overlay-cache-because \
     "no disc at package time: the committed static AOT shard is compiled in and overlay_toolchain/ autocompiles the rest on the player's machine")
 fi
-# Extra docs shipped at the zip root (DISC.md tells players which dump works).
-for _doc in DISC.md; do
+# Extra docs shipped at the zip root (DISC.md tells players which dump works;
+# LINUX_STEAMDECK.txt carries the Linux launch-options flow — Linux/macOS have
+# no graphical disc dialog, so the first launch needs --disc or a remembered
+# disc.cfg).
+for _doc in DISC.md LINUX_STEAMDECK.txt; do
   if [[ -f "${ROOT}/${_doc}" ]]; then
     EXTRA+=(--doc "${_doc}")
   fi
